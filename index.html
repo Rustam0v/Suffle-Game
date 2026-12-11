@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Manual Skills — Random Picture</title>
+<style>
+:root{--ink:#171b26;--muted:#707786;--red:#e9473d;--line:#e8eaf0;--soft:#f5f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:Inter,Arial,Helvetica,sans-serif;min-height:100vh}
+main{width:min(100%,760px);margin:0 auto;padding:clamp(22px,5vw,46px) 18px 34px}
+.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:clamp(30px,8vh,75px);font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:#7c8492}
+.topline span:last-child{color:var(--red)}
+.intro{text-align:center;max-width:570px;margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--red);font-weight:800}
+h1{font-size:clamp(32px,7vw,54px);line-height:1.02;letter-spacing:-1.8px;margin:13px 0 14px;font-weight:900}
+.intro p{font-size:clamp(15px,2.5vw,18px);line-height:1.55;color:var(--muted);margin:0 auto;max-width:450px}
+.shuffle-stage{min-height:340px;display:flex;align-items:center;justify-content:center;position:relative;margin:26px 0 20px}
+.start-button{width:min(100%,430px);min-height:190px;border:0;border-radius:28px;background:var(--red);color:white;box-shadow:0 15px 35px #e9473d30;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;transition:transform .18s,box-shadow .18s}
+.start-button:hover{transform:translateY(-3px);box-shadow:0 20px 40px #e9473d40}
+.start-button:active{transform:scale(.98)}
+.shuffle-icon{font-size:46px;line-height:1;font-weight:400}
+.start-button strong{font-size:clamp(22px,5vw,29px);letter-spacing:.2px}
+.start-button small{font-size:13px;font-weight:600;opacity:.88}
+.roller{display:none;width:100%;overflow:hidden;position:relative;padding:12px 0}
+.roller:before,.roller:after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:14%;pointer-events:none}
+.roller:before{left:0;background:linear-gradient(90deg,#fff,transparent)}
+.roller:after{right:0;background:linear-gradient(270deg,#fff,transparent)}
+.track{display:flex;gap:14px;width:max-content;transform:translateX(0)}
+.roller.running .track{animation:roll 1.45s cubic-bezier(.12,.72,.18,1) forwards}
+.tile{width:clamp(190px,52vw,290px);height:clamp(230px,62vw,330px);border-radius:20px;overflow:hidden;background:var(--soft);flex:none;box-shadow:0 7px 22px #10182812}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes roll{0%{transform:translateX(0)}100%{transform:translateX(var(--stop-distance))}}
+.result{display:none;animation:appear .35s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.result-photo{width:100%;height:clamp(270px,65vw,440px);object-fit:cover;display:block;border-radius:22px;background:var(--soft)}
+.result-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:17px 2px 9px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.question{font-size:clamp(23px,5vw,32px);font-weight:900;letter-spacing:-.7px;margin:0 0 8px}
+.hint{font-size:15px;line-height:1.55;color:var(--muted);margin:0}
+.action-row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.action{border:1px solid var(--line);background:white;color:var(--ink);border-radius:13px;padding:14px 18px;font-size:14px;font-weight:800;cursor:pointer;flex:1;min-width:135px}
+.action.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.answer{display:none;background:#fff5f3;border:1px solid #ffddd8;border-radius:14px;padding:14px 16px;margin-top:14px;line-height:1.5;font-size:15px}
+.answer.show{display:block}
+.speaking-tip{text-align:center;color:#858c99;font-size:12px;line-height:1.5;margin:28px auto 0;max-width:440px}
+@media(max-width:420px){.topline{margin-bottom:35px}.shuffle-stage{min-height:300px}.start-button{min-height:175px}.action-row{gap:8px}.action{padding:13px 10px}}
+@media(prefers-reduced-motion:reduce){.roller.running .track{animation:none}.result{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="topline"><span>Intermediate · Unit 5</span><span>Speaking challenge</span></div>
+
+  <section class="intro" id="intro">
+    <div class="eyebrow">Manual skills</div>
+    <h1>What can you make<br>with your hands?</h1>
+    <p>Tap the button. Watch the pictures shuffle. Describe the one you get.</p>
+  </section>
+
+  <section class="shuffle-stage" id="shuffleStage" aria-live="polite">
+    <button class="start-button" id="shuffleButton">
+      <span class="shuffle-icon">⤨</span>
+      <strong>SHUFFLE</strong>
+      <small>Tap to pick a random picture</small>
+    </button>
+    <div class="roller" id="roller">
+      <div class="track" id="track"></div>
+    </div>
+  </section>
+
+  <section class="result" id="result">
+    <img class="result-photo" id="resultPhoto" alt="Random manual skill">
+    <div class="result-meta"><span id="pictureNumber">YOUR PICTURE</span><span>DESCRIBE THE SCENE</span></div>
+    <h2 class="question">What is happening in this picture?</h2>
+    <p class="hint">Describe the person, the action, the tools and the materials. Then invent what happened before or during the scene.</p>
+    <div class="action-row">
+      <button class="action" id="revealButton">Reveal the skill</button>
+      <button class="action primary" id="againButton">Shuffle again ↻</button>
+    </div>
+    <div class="answer" id="answer"></div>
+  </section>
+
+  <p class="speaking-tip" id="speakingTip">Try to use Past Simple and Past Continuous.<br>Speak for 30–45 seconds.</p>
+</main>
+
+<script>
+const skills = [
+ {name:"Shoemaking",desc:"A craftsperson is making or repairing a leather shoe. They are cutting and shaping leather with hand tools.",src:"https://riteshu.lk/assets/images/heritage-make.jpg",alt:"A craftsperson making a leather shoe"},
+ {name:"Welding",desc:"A worker is joining pieces of metal using heat and a welding tool.",src:"https://instrumentdon.ru/upload/iblock/032/hdt7qdjwhv6iijgjo3510s63dimzmdse.png",alt:"A worker welding metal"},
+ {name:"Gardening",desc:"A person is planting flowers in the soil and arranging the plants by hand.",src:"https://cdn.sanity.io/images/afv8yn22/production/9bf5accf3ddb2c0a55c73c88f4a511e89f320578-2121x1414.jpg?fit=min&h=630&rect=0%2C150%2C2121%2C1114&w=1200",alt:"Hands planting flowers"},
+ {name:"Bicycle repair",desc:"A person is repairing a bicycle and using tools to adjust one of its parts.",src:"https://primary.jwwb.nl/public/l/p/u/temp-coafgdbipgrpmxvqqkyf/ontwerp-zonder-titel-25-high-4mm4df.png",alt:"A person repairing a bicycle"},
+ {name:"Jewellery making",desc:"A person is making jewellery by arranging beads and attaching small decorative pieces.",src:"https://static.insales-cdn.com/files/1/1904/17860464/original/istockphoto-1081577556-612x612-1-2.jpg",alt:"Hands making jewellery"}
+];
+
+const button=document.getElementById('shuffleButton');
+const roller=document.getElementById('roller');
+const track=document.getElementById('track');
+const result=document.getElementById('result');
+const resultPhoto=document.getElementById('resultPhoto');
+const answer=document.getElementById('answer');
+const revealButton=document.getElementById('revealButton');
+const shuffleStage=document.getElementById('shuffleStage');
+let selected=null,busy=false;
+
+function tile(item){
+ const el=document.createElement('div');
+ el.className='tile';
+ const img=document.createElement('img');
+ img.src=item.src;img.alt=item.alt;img.loading='eager';
+ img.onerror=()=>{el.style.background='#eceff3';img.style.display='none';el.innerHTML='<div style="height:100%;display:grid;place-items:center;color:#6b7280;font-weight:700;padding:20px;text-align:center">Picture unavailable</div>';};
+ el.appendChild(img);return el;
+}
+function pickRandom(){
+ let next=Math.floor(Math.random()*skills.length);
+ if(skills.length>1 && next===skills.indexOf(selected)) next=(next+1+Math.floor(Math.random()*(skills.length-1)))%skills.length;
+ return skills[next];
+}
+function shuffle(){
+ if(busy)return;
+ busy=true;selected=pickRandom();
+ result.style.display='none';answer.classList.remove('show');answer.textContent='';revealButton.textContent='Reveal the skill';
+ button.style.display='none';roller.style.display='block';roller.classList.remove('running');
+ track.innerHTML='';
+ // Build a moving reel, with the chosen picture as the final tile.
+ const reel=[];
+ for(let i=0;i<13;i++) reel.push(skills[Math.floor(Math.random()*skills.length)]);
+ reel.push(selected);
+ reel.forEach(item=>track.appendChild(tile(item)));
+ const tileWidth=Math.min(window.innerWidth*.52,290);
+ const gap=14;
+ const viewport=shuffleStage.clientWidth;
+ const stopDistance=-(13*(tileWidth+gap)) + (viewport-tileWidth)/2;
+ track.style.setProperty('--stop-distance',`${stopDistance}px`);
+ // Force animation restart.
+ void track.offsetWidth;
+ roller.classList.add('running');
+ const finish=()=>{
+   roller.classList.remove('running');roller.style.display='none';
+   resultPhoto.src=selected.src;resultPhoto.alt=selected.alt;
+   document.getElementById('pictureNumber').textContent='YOUR RANDOM PICTURE';
+   result.style.display='block';
+   document.getElementById('speakingTip').textContent='Use Past Simple and Past Continuous. Speak for 30–45 seconds.';
+   busy=false;
+ };
+ track.addEventListener('animationend',finish,{once:true});
+ // Reduced-motion fallback and safety if animation is disabled.
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(finish,80);
+}
+button.addEventListener('click',shuffle);
+document.getElementById('againButton').addEventListener('click',shuffle);
+revealButton.addEventListener('click',()=>{
+ const open=answer.classList.toggle('show');
+ answer.textContent=`${selected.name}: ${selected.desc}`;
+ revealButton.textContent=open?'Hide the skill':'Reveal the skill';
+});
+</script>
+</body>
+</html>
